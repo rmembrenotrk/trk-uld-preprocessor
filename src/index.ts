@@ -64,6 +64,28 @@ app.post('/ingress/:type', async (req: Request, res: Response) => {
 
 });
 
+import { getSettingsResponse } from './utils/deviceData/fetchDeviceDataRedis'
+// Even Simpler route for Device Settings Update
+app.get('/patches/:id', async (req: Request, res: Response) => {
+    try {
+        // const { query } = req;
+        const ackTsStr = req?.query?.ackTs;
+        const ackTs : number | undefined = (ackTsStr != null && typeof ackTsStr === 'string'
+            ? parseInt(ackTsStr)
+            : undefined);
+
+        const deviceSettings = await getSettingsResponse(req.params.id, ackTs) ?? {};
+        const resCode : number = deviceSettings != null ? 200 : 204;
+        return res.status(resCode).json(deviceSettings);
+    } catch (err) {
+        req.log.error(err, 'Error getting device settings.');
+        if (err instanceof HttpError) {
+            return res.status(err.statusCode).send({ message: err.message });
+        }
+        return res.status(500).send({ message: 'Internal Server Error.' });
+    }
+});
+
 // Start the server
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
