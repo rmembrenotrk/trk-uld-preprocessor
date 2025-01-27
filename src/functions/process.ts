@@ -7,7 +7,7 @@ import { bufferToEventHub } from '../utils/eventHub';
 import { Success } from '../classes/success';
 import { isValidValue, randomlyGenerateClatClon } from '../utils/utils';
 import logger from '../logger';
-import { getSettingsResponse } from '../utils/deviceData/fetchDeviceDataRedis';
+import { getSettingsResponse } from '../utils/deviceData/fetchDeviceData';
 
 export const processEvent = async (bodyObject: any): Promise<Success | HttpError> => {
 
