@@ -33,7 +33,12 @@ app.post('/ingress/:type', async (req: Request, res: Response) => {
 
         const bodyObject = req.body;
         const result: Success = await processEvent(bodyObject);
-        return res.status(result.statusCode).send(result.message);
+        return res.status(result.statusCode).json({
+            message: result.message,
+            ackTs: result.ackTs,
+            settings: result.settings,
+            cellLocation: result.cellLocation
+        });
 
     } catch (err) {
         req.log.error(err, `Error processing event.`);
