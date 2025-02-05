@@ -5,6 +5,12 @@ import {
   removeOlderPatches
 } from './redis/redisUtil';
 
+// interface RedisPerformanceLog {
+//   api: string,
+//   zRangeWithScoresTime: string,
+//   zRemRangeTime: string
+// }
+
 function constructDiffResponse(patches: string[]) {
   /**
    * In node-redis 3.x Sorted Sets are returned as an Array of strings
@@ -46,14 +52,26 @@ export const getSettingsResponse = async (deviceId: string, ackTs: number | unde
     removeOlderPatches(zSetKey, ackTs)
       .then(() => {
         performance.mark('zRemRangeEnd');
-        performance.measure('zRangeWithScoresTime', 'zRangeWithScoresStart', 'zRangeWithScoresEnd');
-        performance.measure('zRemRangeTime', 'zRemRangeStart', 'zRemRangeEnd');
+        const zScores = performance.measure('zRangeWithScoresTime', 'zRangeWithScoresStart', 'zRangeWithScoresEnd');
+        const zRemovePerf = performance.measure('zRemRangeTime', 'zRemRangeStart', 'zRemRangeEnd');
 
-        const measures = performance.getEntriesByType('measure');
-        measures.forEach(measure => {
-          console.log(`${measure.name}:`, `${measure.duration.toFixed(2)} ms`);
-          // logger.info(`${measure.name}: ${measure.duration.toFixed(2)} ms`);
+        // const logObject : RedisPerformanceLog = {
+        //   api: 'Redis',
+        //   zRangeWithScoresTime: zScores.duration.toFixed(2),
+        //   zRemRangeTime: zRemovePerf.duration.toFixed(2)
+        // };
+        logger.info({
+          api: 'Redis',
+          zRangeWithScoresTime: zScores.duration.toFixed(2),
+          zRemRangeTime: zRemovePerf.duration.toFixed(2)
         });
+
+        // const measures : Array<PerformanceEntry>;
+        // for (const measure of performance.getEntriesByType('measure')) {
+          // console.log(`${measure.name}:`, `${measure.duration.toFixed(2)} ms`);
+          // logger.info({ apiCall: measure.name, timeTaken: measure.duration.toFixed(2) });
+          // logger.info(`${measure.name}: ${measure.duration.toFixed(2)} ms`);
+        // };
       })
       .catch((err : Error) => logger.error(err, 'Error clearing older patches'));
   }

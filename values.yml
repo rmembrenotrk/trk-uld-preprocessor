@@ -1,0 +1,6 @@
+configMapGenerator:
+  - name: alloy
+    files:
+      - config.alloy
+minio:
+  enabled: true
