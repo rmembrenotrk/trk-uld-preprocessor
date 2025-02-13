@@ -1,8 +1,7 @@
 # Use an official Node.js runtime as a parent image
-FROM node:22-alpine
-
-# Set the working directory inside the container
-WORKDIR /usr/src/app
+FROM node:22-alpine AS deps
+WORKDIR /deps
+RUN apk add g++ make py3-pip
 
 RUN unset NPM_CONFIG_REGISTRY
 RUN unset NPM_TOKEN
@@ -19,8 +18,14 @@ RUN npm config list
 # Install dependencies
 RUN npm install --verbose
 
+# Set the working directory inside the container
+FROM node:22-alpine AS runner
+USER node:node
+WORKDIR /usr/src/app
+RUN env
 # Copy the rest of the application code into the container
-COPY . .
+COPY --chown=node:node . .
+COPY --from=deps /deps/node_modules /usr/src/app/node_modules
 
 # Compile TypeScript to JavaScript
 RUN npm run build
