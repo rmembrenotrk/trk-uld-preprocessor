@@ -5,7 +5,7 @@ import {
   removeOlderPatches
 } from './redis/redisUtil';
 
-function constructDiffResponse(patches: string[]) {
+function constructDiffResponse(patches: any[]) {
   /**
    * In node-redis 3.x Sorted Sets are returned as an Array of strings
    * Object Structure: ["Value1", "Score1", "Value2", "Score2", ...]
@@ -50,7 +50,7 @@ export const getSettingsResponse = async (deviceId: string, ackTs: number | unde
         const zRemovePerf = performance.measure('zRemRangeTime', 'zRemRangeStart', 'zRemRangeEnd');
 
         logger.info({
-          api: 'Redis',
+          api: 'Redis-Fast',
           zRangeWithScoresTime: zScores.duration.toFixed(2),
           zRemRangeTime: zRemovePerf.duration.toFixed(2)
         });
