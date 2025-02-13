@@ -1,22 +1,16 @@
 import Redis from 'redis-fast-driver';
 
 const client = new Redis({
-  host: '127.0.0.1', //can be IP or hostname
+  host: process.env.REDIS_HOST_NAME ?? '127.0.0.1', //can be IP or hostname
 	port: 6379,
+  auth: process.env.REDIS_ACCESS_KEY ?? '',
   maxRetries: -1,
-  auth: '',
   db: 0, //optional db selection
 	autoConnect: true,
   tryToReconnect: true,
 	doNotSetClientName: false,
 	doNotRunQuitOnEnd: false,
 	reconnectTimeout: 1000,
-  // process.env.REDIS_PORT,
-  // process.env.REDIS_HOST_NAME,
-  // {
-  //   auth_pass: process.env.REDIS_ACCESS_KEY,
-  //   tls: { servername: process.env.REDIS_HOST_NAME },
-  // }
 });
 client.on("error", (ex : Error) => {
   console.log("redis: error occured", ex);
@@ -41,7 +35,7 @@ export const getLatestPatches = async (zSetKey : string, ackTs : number | undefi
     : ' -inf'
   );
 
-  return client.rawCallAsync(['zRange', zSetKey, minBounds, 'inf', 'BYSCORE']);
+  return client.rawCallAsync(['zrangebyscore', zSetKey, minBounds, 'inf', 'withscores']);
 }
 
 export const removeOlderPatches = async (zSetKey : string, ackTs : number) : Promise<any>  => {
