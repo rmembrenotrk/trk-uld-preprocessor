@@ -1,23 +1,23 @@
-# Use an official Node.js runtime as a parent image
-FROM node:22-alpine
+FROM node:24-alpine AS base
 
-# Set the working directory inside the container
-WORKDIR /usr/src/app
-
-# Copy package.json and package-lock.json into the container
+FROM base AS deps
+# Create app directory
+WORKDIR /deps
 COPY package*.json ./
+RUN npm install --verbose
 
-# Install dependencies
-RUN npm install
+# Bundle app source
+FROM base AS runner
+USER node:node
+WORKDIR /usr/src/app
+RUN env
+COPY --chown=node:node . .
+COPY --from=deps /deps/node_modules /usr/src/app/node_modules
 
-# Copy the rest of the application code into the container
-COPY . .
-
-# Compile TypeScript to JavaScript
+# Creates a "dist" folder with the production build
 RUN npm run build
 
-# Expose the port the app runs on
-EXPOSE 7576
+EXPOSE 3000
 
-# Command to run the application
-CMD ["npm", "start"]
+# Start the server using the production build
+CMD [ "node", "dist/main.js" ]
